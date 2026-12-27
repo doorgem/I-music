@@ -15,8 +15,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -25,10 +23,12 @@ jobs:
         run: unzip -o GlassPlayer-native.zip -d project
 
       - name: Build APK
-        working-directory: project
-        run: gradle assembleDebug
+        run: |
+          cd "$(dirname "$(find project -name 'settings.gradle.kts' -o -name 'settings.gradle' | head -n 1)")"
+          gradle assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: GlassPlayer-APK
-          path: project/app/build/outputs/apk/debug/*.apk
+          path: project/**/build/outputs/apk/debug/*.apk
